@@ -530,8 +530,7 @@
   <script type="module">
     import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-    // ضع رابط مشروعك من Supabase مكان النص أدناه
-    const SUPABASE_URL = "https://ضع_معرف_المشروع_هنا.supabase.co";
+    const SUPABASE_URL = "https://lchbszcqwaaocwrxuedq.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_9SZA97MNNKjvPHF5OiMOxw_4hBicoGj";
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -565,11 +564,6 @@
     }
 
     async function syncFromCloud() {
-      if (SUPABASE_URL.includes("ضع_معرف_المشروع_هنا")) {
-        setConnectionStatus(false, "أدخل رابط المشروع");
-        return;
-      }
-
       try {
         const [shopsRes, productsRes, receiptsRes, expensesRes] = await Promise.all([
           supabase.from("shops").select("*").order("id", { ascending: true }),
