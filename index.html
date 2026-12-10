@@ -155,6 +155,11 @@
       opacity: 0.92;
     }
 
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .btn-light {
       background: #fff;
       border: 1px solid #d1d5db;
@@ -340,6 +345,11 @@
       display: block;
     }
 
+    .list-styled {
+      padding-right: 18px;
+      line-height: 1.9;
+    }
+
     @media (max-width: 900px) {
       body { flex-direction: column; }
       .sidebar { width: 100%; }
@@ -377,8 +387,8 @@
         <span class="badge badge-mode" id="modeBadge">وضع العرض العادي</span>
       </div>
       <div class="header-actions">
-        <button class="btn-dark" id="managerBtn">🔒 وضع المدير</button>
-        <button class="btn-light" id="refreshBtn">تحديث البيانات</button>
+        <button type="button" class="btn-dark" id="managerBtn">🔒 وضع المدير</button>
+        <button type="button" class="btn-light" id="refreshBtn">تحديث البيانات</button>
       </div>
     </header>
 
@@ -470,10 +480,10 @@
         <h3>المصاريف اليومية</h3>
         <div style="display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;">
           <input type="text" id="expDesc" placeholder="بيان المصروف (مثال: بنزين، نقل)" style="max-width: 260px;" />
-          <input type="number" id="expAmount" placeholder="المبلغ (DZD)" style="max-width: 180px;" />
+          <input type="number" id="expAmount" placeholder="المبلغ (DZD)" min="0.01" step="0.01" style="max-width: 180px;" />
           <button type="button" class="btn-blue" id="addExpenseBtn">إضافة مصروف</button>
         </div>
-        <ul id="expensesList"></ul>
+        <ul class="list-styled" id="expensesList"></ul>
       </section>
 
       <section class="card section-view" id="view-archive">
@@ -485,9 +495,9 @@
         <h3>المنتجات والمخزون</h3>
         <div style="display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;">
           <input type="text" id="prodName" placeholder="اسم المنتج (مثال: زيت زيتون 5 لتر)" style="max-width: 240px;" />
-          <input type="number" id="prodStock" placeholder="الكمية" style="max-width: 120px;" />
-          <input type="number" id="prodSell" placeholder="سعر البيع" style="max-width: 130px;" />
-          <input type="number" id="prodCost" placeholder="سعر التكلفة" style="max-width: 130px;" />
+          <input type="number" id="prodStock" placeholder="الكمية" min="0" step="1" style="max-width: 120px;" />
+          <input type="number" id="prodSell" placeholder="سعر البيع" min="0.01" step="0.01" style="max-width: 130px;" />
+          <input type="number" id="prodCost" placeholder="سعر التكلفة" min="0" step="0.01" style="max-width: 130px;" />
           <button type="button" class="btn-green" id="addProductBtn">+ إضافة منتج</button>
         </div>
         <table class="items-table">
@@ -510,11 +520,11 @@
 
       <section class="card section-view" id="view-shops">
         <h3>قائمة المحلات التجارية</h3>
-        <div style="display: flex; gap: 10px; margin-bottom: 14px;">
+        <div style="display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;">
           <input type="text" id="newShopName" placeholder="اسم المحل الجديد..." style="max-width: 280px;" />
           <button type="button" class="btn-green" id="addShopBtn">+ إضافة محل</button>
         </div>
-        <ul id="shopsList"></ul>
+        <ul class="list-styled" id="shopsList"></ul>
       </section>
     </main>
   </div>
@@ -533,14 +543,13 @@
       }
     };
 
-    // إن كان المفتاح بصيغة JWT يبدأ بـ eyJ نضيف ترويسة Authorization تلقائياً
     if (SUPABASE_API_KEY.startsWith("eyJ")) {
       clientOptions.global.headers.Authorization = `Bearer ${SUPABASE_API_KEY}`;
     }
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_API_KEY, clientOptions);
 
-    let state = {
+    const state = {
       shops: [],
       products: [],
       receipts: [],
@@ -557,6 +566,7 @@
 
     function setConnectionStatus(online, labelText, titleText = "") {
       const badge = document.getElementById("connBadge");
+      if (!badge) return;
       badge.textContent = labelText;
       badge.title = titleText;
       badge.classList.toggle("offline", !online);
@@ -565,8 +575,10 @@
     function updateClock() {
       const now = new Date();
       const pad = (x) => String(x).padStart(2, "0");
-      document.getElementById("dateTimeLabel").textContent =
-        `التاريخ والوقت: ${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} - ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const el = document.getElementById("dateTimeLabel");
+      if (el) {
+        el.textContent = `التاريخ والوقت: ${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} - ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      }
     }
 
     async function syncFromCloud() {
@@ -617,31 +629,42 @@
       const list = document.getElementById("shopsList");
       const debtsDiv = document.getElementById("debtsList");
 
+      const previousShopVal = select.value;
       select.innerHTML = `<option value="">اختر المحل...</option>`;
-      list.innerHTML = "";
-      debtsDiv.innerHTML = "";
+      list.innerHTML = state.shops.length ? "" : "<li>لا توجد محلات مسجلة بعد.</li>";
+      debtsDiv.innerHTML = state.shops.length ? "" : "<div>لا توجد ديون مسجلة حالياً.</div>";
 
       state.shops.forEach((s) => {
         const opt = document.createElement("option");
-        opt.value = s.id;
+        opt.value = String(s.id);
         opt.textContent = s.name;
         select.appendChild(opt);
 
-        const li = document.createElement("li");
-        li.textContent = `${s.name} — الدين الحالي: ${fmt(s.debt)}`;
-        list.appendChild(li);
+        if (state.shops.length > 0) {
+          const li = document.createElement("li");
+          li.textContent = `${s.name} — الدين الحالي: ${fmt(s.debt)}`;
+          list.appendChild(li);
 
-        const dRow = document.createElement("div");
-        dRow.style.padding = "8px 0";
-        dRow.style.borderBottom = "1px solid #eee";
-        dRow.textContent = `${s.name}: ${fmt(s.debt)}`;
-        debtsDiv.appendChild(dRow);
+          const dRow = document.createElement("div");
+          dRow.style.padding = "8px 0";
+          dRow.style.borderBottom = "1px solid #eee";
+          dRow.textContent = `${s.name}: ${fmt(s.debt)}`;
+          debtsDiv.appendChild(dRow);
+        }
       });
+
+      if (previousShopVal) {
+        select.value = previousShopVal;
+      }
     }
 
     function renderInventory() {
       const tbody = document.getElementById("inventoryBody");
       tbody.innerHTML = "";
+      if (!state.products.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#6b7280;">لا توجد منتجات مضافة بعد.</td></tr>`;
+        return;
+      }
       state.products.forEach((p) => {
         const tr = document.createElement("tr");
         tr.innerHTML = `
@@ -717,6 +740,11 @@
       }
 
       const shop = state.shops.find((s) => Number(s.id) === shopId);
+      if (!shop) {
+        alert("المحل المختار غير موجود.");
+        return;
+      }
+
       const total = currentItems.reduce((sum, item) => sum + item.qty * item.sellPrice, 0);
       const costTotal = currentItems.reduce((sum, item) => sum + item.qty * item.costPrice, 0);
       const paid = Math.max(0, Number(document.getElementById("paidCashInput").value || 0));
@@ -772,7 +800,9 @@
 
     function renderExpenses() {
       const ul = document.getElementById("expensesList");
-      ul.innerHTML = state.expenses.map((e) => `<li>${e.description}: ${fmt(e.amount)}</li>`).join("");
+      ul.innerHTML = state.expenses.length
+        ? state.expenses.map((e) => `<li>${e.description}: ${fmt(e.amount)}</li>`).join("")
+        : "<li>لا توجد مصاريف مسجلة بعد.</li>";
     }
 
     function renderAll() {
@@ -815,7 +845,7 @@
       if (e.target.classList.contains("item-prod-select")) {
         const idx = Number(e.target.dataset.idx);
         const prod = state.products.find((p) => Number(p.id) === Number(e.target.value));
-        if (prod) {
+        if (prod && currentItems[idx]) {
           currentItems[idx].productId = prod.id;
           currentItems[idx].name = prod.name;
           currentItems[idx].sellPrice = Number(prod.sell_price);
@@ -828,8 +858,10 @@
     document.getElementById("itemsBody").addEventListener("input", (e) => {
       if (e.target.classList.contains("qty-input")) {
         const idx = Number(e.target.dataset.idx);
-        currentItems[idx].qty = Math.max(1, Number(e.target.value || 1));
-        renderCurrentItems();
+        if (currentItems[idx]) {
+          currentItems[idx].qty = Math.max(1, Number(e.target.value || 1));
+          renderCurrentItems();
+        }
       }
     });
 
@@ -853,19 +885,35 @@
     });
 
     document.getElementById("addProductBtn").addEventListener("click", async () => {
-      const name = document.getElementById("prodName").value.trim();
-      const stock = Number(document.getElementById("prodStock").value || 0);
-      const sell_price = Number(document.getElementById("prodSell").value || 0);
-      const cost_price = Number(document.getElementById("prodCost").value || 0);
-      if (!name || sell_price <= 0) return;
+      const nameEl = document.getElementById("prodName");
+      const stockEl = document.getElementById("prodStock");
+      const sellEl = document.getElementById("prodSell");
+      const costEl = document.getElementById("prodCost");
+
+      const name = nameEl.value.trim();
+      const stock = Number(stockEl.value || 0);
+      const sell_price = Number(sellEl.value || 0);
+      const cost_price = Number(costEl.value || 0);
+
+      if (!name) {
+        alert("يرجى إدخال اسم المنتج.");
+        nameEl.focus();
+        return;
+      }
+      if (sell_price <= 0) {
+        alert("يرجى إدخال سعر بيع أكبر من 0.");
+        sellEl.focus();
+        return;
+      }
 
       const { error } = await supabase.from("products").insert({ name, stock, sell_price, cost_price });
       if (!error) {
-        document.getElementById("prodName").value = "";
-        document.getElementById("prodStock").value = "";
-        document.getElementById("prodSell").value = "";
-        document.getElementById("prodCost").value = "";
+        nameEl.value = "";
+        stockEl.value = "";
+        sellEl.value = "";
+        costEl.value = "";
         await syncFromCloud();
+        alert("تمت إضافة المنتج إلى المخزون السحابي.");
       } else {
         alert(`تعذر إضافة المنتج: ${error.message}`);
       }
@@ -874,25 +922,44 @@
     document.getElementById("addShopBtn").addEventListener("click", async () => {
       const input = document.getElementById("newShopName");
       const name = input.value.trim();
-      if (!name) return;
+      if (!name) {
+        alert("يرجى إدخال اسم المحل.");
+        input.focus();
+        return;
+      }
       const { error } = await supabase.from("shops").insert({ name, debt: 0 });
       if (!error) {
         input.value = "";
         await syncFromCloud();
+        alert("تمت إضافة المحل بنجاح.");
       } else {
         alert(`تعذر إضافة المحل: ${error.message}`);
       }
     });
 
     document.getElementById("addExpenseBtn").addEventListener("click", async () => {
-      const description = document.getElementById("expDesc").value.trim();
-      const amount = Number(document.getElementById("expAmount").value || 0);
-      if (!description || amount <= 0) return;
+      const descEl = document.getElementById("expDesc");
+      const amtEl = document.getElementById("expAmount");
+      const description = descEl.value.trim();
+      const amount = Number(amtEl.value || 0);
+
+      if (!description) {
+        alert("يرجى إدخال بيان المصروف.");
+        descEl.focus();
+        return;
+      }
+      if (amount <= 0) {
+        alert("يرجى إدخال مبلغ أكبر من 0.");
+        amtEl.focus();
+        return;
+      }
+
       const { error } = await supabase.from("expenses").insert({ description, amount });
       if (!error) {
-        document.getElementById("expDesc").value = "";
-        document.getElementById("expAmount").value = "";
+        descEl.value = "";
+        amtEl.value = "";
         await syncFromCloud();
+        alert("تم تسجيل المصروف بنجاح.");
       } else {
         alert(`تعذر إضافة المصروف: ${error.message}`);
       }
