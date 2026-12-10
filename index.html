@@ -34,7 +34,6 @@
       min-height: 100vh;
     }
 
-    /* القائمة الجانبية */
     .sidebar {
       width: 240px;
       background: var(--sidebar-bg);
@@ -81,7 +80,6 @@
       font-weight: 600;
     }
 
-    /* المحتوى الرئيسي */
     .main-wrapper {
       flex: 1;
       display: flex;
@@ -190,7 +188,6 @@
       gap: 18px;
     }
 
-    /* بطاقات الإحصائيات العلوية */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -236,7 +233,6 @@
       font-size: 12px;
     }
 
-    /* صندوق الوصل */
     .card {
       background: var(--card-bg);
       border: 1px solid var(--border);
@@ -361,7 +357,6 @@
 </head>
 <body>
 
-  <!-- القائمة الجانبية -->
   <aside class="sidebar">
     <div class="brand-title">توزيع الزيتون والتمور</div>
     <ul class="nav-list" id="navMenu">
@@ -374,7 +369,6 @@
     </ul>
   </aside>
 
-  <!-- المحتوى -->
   <div class="main-wrapper">
     <header class="top-header">
       <div class="header-right">
@@ -389,7 +383,6 @@
     </header>
 
     <main class="content">
-      <!-- بطاقات الملخص اليومي -->
       <section class="stats-grid">
         <div class="stat-card stat-blue">
           <div class="stat-label">مبيعات اليوم الإجمالية</div>
@@ -409,7 +402,6 @@
         </div>
       </section>
 
-      <!-- عرض 1: وصل جديد -->
       <section class="card section-view active" id="view-new-receipt">
         <div class="form-group">
           <label for="shopSelect">اختر المحل التجاري:</label>
@@ -474,7 +466,6 @@
         </div>
       </section>
 
-      <!-- بقية الأقسام -->
       <section class="card section-view" id="view-expenses">
         <h3>المصاريف اليومية</h3>
         <div style="display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;">
@@ -532,15 +523,22 @@
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
     const SUPABASE_URL = "https://lchbszcqwaaocwrxuedq.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_9SZA97MNNKjvPHF5OiMOxw_4hBicoGj";
+    const SUPABASE_API_KEY = "sb_publishable_9SZA97MNNKjvPHF5OiMOxw_4hBicoGj";
 
-    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    const clientOptions = {
       global: {
         headers: {
-          apikey: SUPABASE_PUBLISHABLE_KEY
+          apikey: SUPABASE_API_KEY
         }
       }
-    });
+    };
+
+    // إن كان المفتاح بصيغة JWT يبدأ بـ eyJ نضيف ترويسة Authorization تلقائياً
+    if (SUPABASE_API_KEY.startsWith("eyJ")) {
+      clientOptions.global.headers.Authorization = `Bearer ${SUPABASE_API_KEY}`;
+    }
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_API_KEY, clientOptions);
 
     let state = {
       shops: [],
@@ -557,9 +555,10 @@
         maximumFractionDigits: 2
       })}`;
 
-    function setConnectionStatus(online, labelText) {
+    function setConnectionStatus(online, labelText, titleText = "") {
       const badge = document.getElementById("connBadge");
       badge.textContent = labelText;
+      badge.title = titleText;
       badge.classList.toggle("offline", !online);
     }
 
@@ -571,6 +570,7 @@
     }
 
     async function syncFromCloud() {
+      setConnectionStatus(false, "جاري الاتصال...");
       try {
         const [shopsRes, productsRes, receiptsRes, expensesRes] = await Promise.all([
           supabase.from("shops").select("*").order("id", { ascending: true }),
@@ -579,9 +579,10 @@
           supabase.from("expenses").select("*").order("created_at", { ascending: false })
         ]);
 
-        if (shopsRes.error || productsRes.error || receiptsRes.error || expensesRes.error) {
-          const firstErr =
-            shopsRes.error || productsRes.error || receiptsRes.error || expensesRes.error;
+        const firstErr =
+          shopsRes.error || productsRes.error || receiptsRes.error || expensesRes.error;
+
+        if (firstErr) {
           throw new Error(firstErr.message || "فشل في قراءة البيانات من Supabase");
         }
 
@@ -590,11 +591,12 @@
         state.receipts = receiptsRes.data || [];
         state.expenses = expensesRes.data || [];
 
-        setConnectionStatus(true, "متصل سحابياً");
+        setConnectionStatus(true, "متصل سحابياً", "تمت المزامنة مع Supabase بنجاح");
         renderAll();
       } catch (err) {
         console.error("Supabase Sync Error:", err);
-        setConnectionStatus(false, "خطأ في الاتصال");
+        const msg = err?.message || "خطأ في الاتصال";
+        setConnectionStatus(false, `خطأ في الاتصال (${msg})`, msg);
       }
     }
 
@@ -733,7 +735,7 @@
       });
 
       if (receiptErr) {
-        alert("حدث خطأ أثناء حفظ الوصل سحابياً.");
+        alert(`حدث خطأ أثناء حفظ الوصل سحابياً: ${receiptErr.message || ""}`);
         return;
       }
 
@@ -864,6 +866,8 @@
         document.getElementById("prodSell").value = "";
         document.getElementById("prodCost").value = "";
         await syncFromCloud();
+      } else {
+        alert(`تعذر إضافة المنتج: ${error.message}`);
       }
     });
 
@@ -875,6 +879,8 @@
       if (!error) {
         input.value = "";
         await syncFromCloud();
+      } else {
+        alert(`تعذر إضافة المحل: ${error.message}`);
       }
     });
 
@@ -887,6 +893,8 @@
         document.getElementById("expDesc").value = "";
         document.getElementById("expAmount").value = "";
         await syncFromCloud();
+      } else {
+        alert(`تعذر إضافة المصروف: ${error.message}`);
       }
     });
 
