@@ -4,10 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#e67e22" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="الزيتون والتمور" />
-  <link id="pwa-manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D8%AA%D9%88%D8%B2%D9%8A%D8%B9%20%D8%A7%D9%84%D8%B2%D9%8A%D8%AA%D9%88%D9%86%20%D9%88%D8%A7%D9%84%D8%AA%D9%85%D9%88%D8%B1%22%2C%22short_name%22%3A%22%D8%A7%D9%84%D8%B2%D9%8A%D8%AA%D9%88%D9%86%20%D9%88%D8%A7%D9%84%D8%AA%D9%85%D9%88%D8%B1%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f4f6f9%22%2C%22theme_color%22%3A%22%23e67e22%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520192%2520192%27%253E%253Crect%2520width%3D%27192%27%2520height%3D%27192%27%2520rx%3D%2736%27%2520fill%3D%27%2523e67e22%27%2F%3E%253Ctext%2520x%3D%2796%27%2520y%3D%27122%27%2520font-size%3D%2790%27%2520text-anchor%3D%27middle%27%2520fill%3D%27%2523fff%27%3E%D8%B2%253C%2Ftext%253E%253C%2Fsvg%27%2C%22sizes%3D%27192x192%27%2C%22type%3D%27image%2Fsvg%2Bxml%27%7D%5D%7D" />
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
   <title>توزيع الزيتون والتمور - إدارة التوزيع والمخزون</title>
   <style>
     :root {
@@ -295,11 +297,6 @@
       flex-wrap: wrap;
     }
 
-    .worker-hidden {
-      color: #6b7280;
-      font-style: italic;
-    }
-
     @media (max-width: 900px) {
       body { flex-direction: column; }
       .sidebar { width: 100%; }
@@ -337,14 +334,12 @@
         <span class="badge badge-mode" id="modeBadge">وضع العمال (سعر الشراء مخفي)</span>
       </div>
       <div class="header-actions">
-        <button type="button" class="btn-orange" id="installAppBtn" style="display:none;">📲 تثبيت التطبيق</button>
         <button type="button" class="btn-dark" id="managerBtn">🔒 دخول وضع المدير</button>
         <button type="button" class="btn-light" id="refreshBtn">تحديث البيانات</button>
       </div>
     </header>
 
     <main class="content">
-      <!-- بطاقات الملخص اليومي (المصاريف تُقتطع مباشرة من صافي الأرباح) -->
       <section class="stats-grid">
         <div class="stat-card stat-blue">
           <div class="stat-label">مبيعات اليوم الإجمالية</div>
@@ -364,7 +359,6 @@
         </div>
       </section>
 
-      <!-- 1. وصل جديد -->
       <section class="card section-view active" id="view-new-receipt">
         <div class="form-group">
           <label for="shopSelect">اختر المحل التجاري:</label>
@@ -429,7 +423,6 @@
         </div>
       </section>
 
-      <!-- 2. المصاريف اليومية -->
       <section class="card section-view" id="view-expenses">
         <h3>المصاريف اليومية (تُخصم تلقائياً من صافي الأرباح)</h3>
         <div class="grid-form">
@@ -450,13 +443,11 @@
         <div id="expensesList"></div>
       </section>
 
-      <!-- 3. الأرشيف والأرباح -->
       <section class="card section-view" id="view-archive">
         <h3>الأرشيف والوصولات المحفوظة</h3>
         <div id="archiveList">لا توجد وصولات محفوظة بعد.</div>
       </section>
 
-      <!-- 4. المنتجات والمخزون (سعر الشراء للمدير فقط) -->
       <section class="card section-view" id="view-inventory">
         <h3>المنتجات والمخزون</h3>
         <div class="grid-form">
@@ -495,7 +486,6 @@
         </table>
       </section>
 
-      <!-- 5. ديون المحلات (أزرار الحفظ والتعديل والحذف) -->
       <section class="card section-view" id="view-debts">
         <h3>ديون المحلات</h3>
         <div class="grid-form">
@@ -518,7 +508,6 @@
         <div id="debtsList"></div>
       </section>
 
-      <!-- 6. المحلات (المكان، رقم الهاتف، الملاحظات، وأزرار الحفظ والتعديل والحذف) -->
       <section class="card section-view" id="view-shops">
         <h3>قائمة المحلات التجارية</h3>
         <div class="grid-form">
@@ -556,6 +545,72 @@
     const SUPABASE_API_KEY = "sb_publishable_9SZA97MNNKjvPHF5OiMOxw_4hBicoGj";
     const MANAGER_PIN = "1234";
 
+    function createPngIconUrl(size) {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#e67e22";
+      ctx.beginPath();
+      ctx.roundRect(0, 0, size, size, Math.round(size * 0.2));
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `bold ${Math.round(size * 0.48)}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("ز", size / 2, size * 0.54);
+      return canvas.toDataURL("image/png");
+    }
+
+    function setupPwaBackground() {
+      if (window.location.protocol !== "https:" && window.location.hostname !== "localhost") {
+        return;
+      }
+      const icon192 = createPngIconUrl(192);
+      const icon512 = createPngIconUrl(512);
+
+      const appleIconLink = document.getElementById("apple-touch-icon");
+      if (appleIconLink) appleIconLink.href = icon192;
+
+      const manifestData = {
+        name: "توزيع الزيتون والتمور",
+        short_name: "الزيتون والتمور",
+        start_url: "./",
+        scope: "./",
+        display: "standalone",
+        background_color: "#f4f6f9",
+        theme_color: "#e67e22",
+        dir: "rtl",
+        lang: "ar",
+        icons: [
+          { src: icon192, sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: icon512, sizes: "512x512", type: "image/png", purpose: "any" }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifestData)], {
+        type: "application/manifest+json"
+      });
+      const manifestLink = document.getElementById("pwa-manifest");
+      if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+
+      if ("serviceWorker" in navigator) {
+        const swCode = `
+          self.addEventListener("install", (event) => {
+            self.skipWaiting();
+          });
+          self.addEventListener("activate", (event) => {
+            event.waitUntil(self.clients.claim());
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+    }
+
+    setupPwaBackground();
+
     const clientOptions = {
       global: { headers: { apikey: SUPABASE_API_KEY } }
     };
@@ -576,7 +631,6 @@
       selectedExpenseId: null
     };
     let currentItems = [];
-    let deferredInstallPrompt = null;
 
     const fmt = (n) =>
       `DZD ${Number(n || 0).toLocaleString("en-US", {
@@ -584,30 +638,9 @@
         maximumFractionDigits: 2
       })}`;
 
-    // تفعيل تثبيت التطبيق على الهواتف (PWA)
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
-      deferredInstallPrompt = e;
-      const btn = document.getElementById("installAppBtn");
-      if (btn) btn.style.display = "inline-flex";
     });
-
-    document.getElementById("installAppBtn").addEventListener("click", async () => {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      document.getElementById("installAppBtn").style.display = "none";
-    });
-
-    if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
-      const swCode = `
-        self.addEventListener('install', e => self.skipWaiting());
-        self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-      `;
-      const swBlob = new Blob([swCode], { type: "application/javascript" });
-      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-    }
 
     function setConnectionStatus(online, labelText, titleText = "") {
       const badge = document.getElementById("connBadge");
@@ -648,7 +681,6 @@
       }
     }
 
-    // مزامنة فورية عبر Supabase Realtime
     function subscribeRealtime() {
       supabase
         .channel("olive-dates-realtime")
@@ -659,7 +691,6 @@
         .subscribe();
     }
 
-    // حساب الأرباح بعد خصم المصاريف اليومية مباشرة
     function renderStats() {
       const sales = state.receipts.reduce((sum, r) => sum + Number(r.total || 0), 0);
       const cogs = state.receipts.reduce((sum, r) => sum + Number(r.cost_total || 0), 0);
@@ -910,7 +941,6 @@
       renderExpenses();
     }
 
-    // التنقل بين الأقسام
     document.querySelectorAll(".nav-item").forEach((nav) => {
       nav.addEventListener("click", () => {
         document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
@@ -922,7 +952,6 @@
       });
     });
 
-    // وضع المدير لحماية سعر الشراء
     document.getElementById("managerBtn").addEventListener("click", () => {
       if (!state.isManager) {
         const pin = prompt("أدخل رمز المدير لعرض سعر الشراء:");
@@ -937,7 +966,6 @@
       applyManagerVisibility();
     });
 
-    // سلع الوصل
     document.getElementById("addItemBtn").addEventListener("click", () => {
       const p = state.products[0];
       if (!p) return alert("أضف منتجاً واحداً على الأقل من قسم المنتجات والمخزون أولاً.");
@@ -988,7 +1016,6 @@
     document.getElementById("saveDeductBtn").addEventListener("click", () => saveReceipt(false));
     document.getElementById("savePrintBtn").addEventListener("click", () => saveReceipt(true));
 
-    // CRUD المنتجات: حفظ / تعديل / حذف
     document.getElementById("saveProductBtn").addEventListener("click", async () => {
       const name = document.getElementById("prodName").value.trim();
       const stock = Number(document.getElementById("prodStock").value || 0);
@@ -1027,7 +1054,6 @@
       await syncFromCloud();
     });
 
-    // CRUD المحلات: حفظ / تعديل / حذف (المكان، الهاتف، الملاحظات)
     document.getElementById("shopsList").addEventListener("click", (e) => {
       const id = e.target.dataset.pickShop;
       if (!id) return;
@@ -1082,7 +1108,6 @@
       await syncFromCloud();
     });
 
-    // ديون المحلات: حفظ / تعديل / حذف
     document.getElementById("debtsList").addEventListener("click", (e) => {
       const id = e.target.dataset.pickDebt;
       if (!id) return;
@@ -1117,7 +1142,6 @@
       document.getElementById("debtAmountInput").value = "0";
     });
 
-    // المصاريف اليومية: حفظ / تعديل / حذف (تُخصم من صافي الأرباح)
     document.getElementById("expensesList").addEventListener("click", (e) => {
       const id = e.target.dataset.pickExp;
       if (!id) return;
