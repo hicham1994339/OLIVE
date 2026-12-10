@@ -3,8 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="data:," />
-  <title>توزيع الزيتون والتمور - كتابة وصل جديد</title>
+  <meta name="theme-color" content="#e67e22" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="الزيتون والتمور" />
+  <link id="pwa-manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D8%AA%D9%88%D8%B2%D9%8A%D8%B9%20%D8%A7%D9%84%D8%B2%D9%8A%D8%AA%D9%88%D9%86%20%D9%88%D8%A7%D9%84%D8%AA%D9%85%D9%88%D8%B1%22%2C%22short_name%22%3A%22%D8%A7%D9%84%D8%B2%D9%8A%D8%AA%D9%88%D9%86%20%D9%88%D8%A7%D9%84%D8%AA%D9%85%D9%88%D8%B1%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f4f6f9%22%2C%22theme_color%22%3A%22%23e67e22%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520192%2520192%27%253E%253Crect%2520width%3D%27192%27%2520height%3D%27192%27%2520rx%3D%2736%27%2520fill%3D%27%2523e67e22%27%2F%3E%253Ctext%2520x%3D%2796%27%2520y%3D%27122%27%2520font-size%3D%2790%27%2520text-anchor%3D%27middle%27%2520fill%3D%27%2523fff%27%3E%D8%B2%253C%2Ftext%253E%253C%2Fsvg%27%2C%22sizes%3D%27192x192%27%2C%22type%3D%27image%2Fsvg%2Bxml%27%7D%5D%7D" />
+  <title>توزيع الزيتون والتمور - إدارة التوزيع والمخزون</title>
   <style>
     :root {
       --sidebar-bg: #1e2229;
@@ -136,55 +140,31 @@
     .header-actions {
       display: flex;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     button {
       border: none;
       border-radius: 6px;
-      padding: 9px 14px;
+      padding: 8px 12px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       transition: 0.15s;
     }
 
-    button:hover {
-      opacity: 0.92;
-    }
+    button:hover { opacity: 0.92; }
 
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .btn-light {
-      background: #fff;
-      border: 1px solid #d1d5db;
-      color: var(--text-main);
-    }
-
-    .btn-dark {
-      background: var(--dark-btn);
-      color: #fff;
-    }
-
-    .btn-blue {
-      background: var(--blue);
-      color: #fff;
-    }
-
-    .btn-orange {
-      background: var(--accent-orange);
-      color: #fff;
-    }
-
-    .btn-green {
-      background: var(--green);
-      color: #fff;
-    }
+    .btn-light { background: #fff; border: 1px solid #d1d5db; color: var(--text-main); }
+    .btn-dark { background: var(--dark-btn); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-orange { background: var(--accent-orange); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
 
     .content {
       padding: 20px 24px;
@@ -210,33 +190,10 @@
     .stat-red { background: var(--red); }
     .stat-green { background: var(--green); }
 
-    .stat-label {
-      font-size: 13px;
-      opacity: 0.95;
-      margin-bottom: 6px;
-    }
-
-    .stat-value {
-      font-size: 24px;
-      font-weight: 800;
-      direction: ltr;
-      text-align: right;
-    }
-
-    .stat-sub {
-      font-size: 12px;
-      margin-top: 8px;
-      opacity: 0.95;
-    }
-
-    .stat-link {
-      color: #fff;
-      text-decoration: underline;
-      cursor: pointer;
-      display: inline-block;
-      margin-top: 8px;
-      font-size: 12px;
-    }
+    .stat-label { font-size: 13px; opacity: 0.95; margin-bottom: 6px; }
+    .stat-value { font-size: 24px; font-weight: 800; direction: ltr; text-align: right; }
+    .stat-sub { font-size: 12px; margin-top: 8px; opacity: 0.95; }
+    .stat-link { color: #fff; text-decoration: underline; cursor: pointer; display: inline-block; margin-top: 8px; font-size: 12px; }
 
     .card {
       background: var(--card-bg);
@@ -246,30 +203,32 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
     }
 
-    .form-group {
-      margin-bottom: 16px;
-    }
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+    .shop-row { display: flex; gap: 10px; align-items: center; }
 
-    label {
-      display: block;
-      font-weight: 600;
-      font-size: 14px;
-      margin-bottom: 8px;
-    }
-
-    .shop-row {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-
-    select, input[type="text"], input[type="number"] {
+    select, input[type="text"], input[type="number"], input[type="tel"] {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 11px;
       border: 1px solid #d1d5db;
       border-radius: 6px;
-      font-size: 14px;
+      font-size: 13px;
       background: #fff;
+    }
+
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: end;
+    }
+
+    .action-crud-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
     }
 
     .items-table {
@@ -281,15 +240,12 @@
 
     .items-table th, .items-table td {
       border: 1px solid var(--border);
-      padding: 10px;
+      padding: 9px;
       text-align: right;
       font-size: 13px;
     }
 
-    .items-table th {
-      background: #f9fafb;
-      font-weight: 700;
-    }
+    .items-table th { background: #f9fafb; font-weight: 700; }
 
     .summary-box {
       background: #f8fafc;
@@ -303,20 +259,9 @@
       margin-bottom: 16px;
     }
 
-    .summary-label {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .summary-num {
-      font-size: 20px;
-      font-weight: 800;
-    }
-
-    .debt-num {
-      color: var(--red);
-    }
+    .summary-label { font-size: 13px; color: var(--text-muted); margin-bottom: 4px; }
+    .summary-num { font-size: 20px; font-weight: 800; }
+    .debt-num { color: var(--red); }
 
     .footer-meta {
       display: flex;
@@ -337,17 +282,22 @@
       flex-wrap: wrap;
     }
 
-    .section-view {
-      display: none;
+    .section-view { display: none; }
+    .section-view.active { display: block; }
+
+    .record-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+      flex-wrap: wrap;
     }
 
-    .section-view.active {
-      display: block;
-    }
-
-    .list-styled {
-      padding-right: 18px;
-      line-height: 1.9;
+    .worker-hidden {
+      color: #6b7280;
+      font-style: italic;
     }
 
     @media (max-width: 900px) {
@@ -357,7 +307,7 @@
     }
 
     @media print {
-      .sidebar, .header-actions, .action-bar, .shop-row button, .nav-list {
+      .sidebar, .header-actions, .action-bar, .shop-row button, .nav-list, .action-crud-group {
         display: none !important;
       }
       body { background: #fff; }
@@ -384,15 +334,17 @@
       <div class="header-right">
         <h1 class="page-title" id="pageTitle">كتابة وصل جديد</h1>
         <span class="badge badge-status offline" id="connBadge">جاري الاتصال...</span>
-        <span class="badge badge-mode" id="modeBadge">وضع العرض العادي</span>
+        <span class="badge badge-mode" id="modeBadge">وضع العمال (سعر الشراء مخفي)</span>
       </div>
       <div class="header-actions">
-        <button type="button" class="btn-dark" id="managerBtn">🔒 وضع المدير</button>
+        <button type="button" class="btn-orange" id="installAppBtn" style="display:none;">📲 تثبيت التطبيق</button>
+        <button type="button" class="btn-dark" id="managerBtn">🔒 دخول وضع المدير</button>
         <button type="button" class="btn-light" id="refreshBtn">تحديث البيانات</button>
       </div>
     </header>
 
     <main class="content">
+      <!-- بطاقات الملخص اليومي (المصاريف تُقتطع مباشرة من صافي الأرباح) -->
       <section class="stats-grid">
         <div class="stat-card stat-blue">
           <div class="stat-label">مبيعات اليوم الإجمالية</div>
@@ -400,18 +352,19 @@
         </div>
 
         <div class="stat-card stat-red">
-          <div class="stat-label">مصاريف اليوم (- خصم)</div>
+          <div class="stat-label">مصاريف اليوم (- خصم من الأرباح)</div>
           <div class="stat-value" id="todayExpenses">DZD 0.00</div>
           <span class="stat-link" id="quickExpenseBtn">+ اضغط لتسجيل مصروف سريع</span>
         </div>
 
         <div class="stat-card stat-green">
-          <div class="stat-label">صافي أرباح اليوم</div>
+          <div class="stat-label">صافي أرباح اليوم (بعد خصم المصاريف)</div>
           <div class="stat-value" id="todayProfit">DZD 0.00</div>
-          <div class="stat-sub" id="todayCogs">تكلفة البضاعة المباعة: 0.00 DZD</div>
+          <div class="stat-sub" id="todayProfitFormula">إجمالي الربح − المصاريف اليومية</div>
         </div>
       </section>
 
+      <!-- 1. وصل جديد -->
       <section class="card section-view active" id="view-new-receipt">
         <div class="form-group">
           <label for="shopSelect">اختر المحل التجاري:</label>
@@ -433,7 +386,7 @@
                 <th>السلعة</th>
                 <th>النوع</th>
                 <th>الكمية</th>
-                <th>سعر الوحدة (DZD)</th>
+                <th>سعر البيع للمحلات (DZD)</th>
                 <th>المجموع (DZD)</th>
                 <th>حذف</th>
               </tr>
@@ -476,55 +429,122 @@
         </div>
       </section>
 
+      <!-- 2. المصاريف اليومية -->
       <section class="card section-view" id="view-expenses">
-        <h3>المصاريف اليومية</h3>
-        <div style="display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;">
-          <input type="text" id="expDesc" placeholder="بيان المصروف (مثال: بنزين، نقل)" style="max-width: 260px;" />
-          <input type="number" id="expAmount" placeholder="المبلغ (DZD)" min="0.01" step="0.01" style="max-width: 180px;" />
-          <button type="button" class="btn-blue" id="addExpenseBtn">إضافة مصروف</button>
+        <h3>المصاريف اليومية (تُخصم تلقائياً من صافي الأرباح)</h3>
+        <div class="grid-form">
+          <div>
+            <label for="expDesc">بيان المصروف</label>
+            <input type="text" id="expDesc" placeholder="مثال: بنزين، نقل، عمالة" />
+          </div>
+          <div>
+            <label for="expAmount">المبلغ (DZD)</label>
+            <input type="number" id="expAmount" placeholder="0.00" min="0.01" step="0.01" />
+          </div>
+          <div class="action-crud-group">
+            <button type="button" class="btn-green" id="saveExpenseBtn">💾 حفظ</button>
+            <button type="button" class="btn-blue" id="updateExpenseBtn">✏️ تعديل</button>
+            <button type="button" class="btn-red" id="deleteExpenseBtn">🗑️ حذف</button>
+          </div>
         </div>
-        <ul class="list-styled" id="expensesList"></ul>
+        <div id="expensesList"></div>
       </section>
 
+      <!-- 3. الأرشيف والأرباح -->
       <section class="card section-view" id="view-archive">
         <h3>الأرشيف والوصولات المحفوظة</h3>
         <div id="archiveList">لا توجد وصولات محفوظة بعد.</div>
       </section>
 
+      <!-- 4. المنتجات والمخزون (سعر الشراء للمدير فقط) -->
       <section class="card section-view" id="view-inventory">
         <h3>المنتجات والمخزون</h3>
-        <div style="display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;">
-          <input type="text" id="prodName" placeholder="اسم المنتج (مثال: زيت زيتون 5 لتر)" style="max-width: 240px;" />
-          <input type="number" id="prodStock" placeholder="الكمية" min="0" step="1" style="max-width: 120px;" />
-          <input type="number" id="prodSell" placeholder="سعر البيع" min="0.01" step="0.01" style="max-width: 130px;" />
-          <input type="number" id="prodCost" placeholder="سعر التكلفة" min="0" step="0.01" style="max-width: 130px;" />
-          <button type="button" class="btn-green" id="addProductBtn">+ إضافة منتج</button>
+        <div class="grid-form">
+          <div>
+            <label for="prodName">اسم المنتج</label>
+            <input type="text" id="prodName" placeholder="مثال: زيت زيتون 5 لتر" />
+          </div>
+          <div>
+            <label for="prodStock">الكمية المتوفرة</label>
+            <input type="number" id="prodStock" placeholder="0" min="0" step="1" />
+          </div>
+          <div id="purchasePriceGroup" style="display:none;">
+            <label for="prodPurchase">سعر الشراء (للمدير فقط)</label>
+            <input type="number" id="prodPurchase" placeholder="0.00" min="0" step="0.01" />
+          </div>
+          <div>
+            <label for="prodSell">سعر البيع للمحلات (DZD)</label>
+            <input type="number" id="prodSell" placeholder="0.00" min="0.01" step="0.01" />
+          </div>
+          <div class="action-crud-group">
+            <button type="button" class="btn-green" id="saveProductBtn">💾 حفظ</button>
+            <button type="button" class="btn-blue" id="updateProductBtn">✏️ تعديل</button>
+            <button type="button" class="btn-red" id="deleteProductBtn">🗑️ حذف</button>
+          </div>
         </div>
         <table class="items-table">
           <thead>
             <tr>
               <th>المنتج</th>
-              <th>الكمية المتوفرة</th>
-              <th>سعر البيع (DZD)</th>
-              <th>سعر التكلفة (DZD)</th>
+              <th>الكمية</th>
+              <th id="purchaseTh" style="display:none;">سعر الشراء (المدير)</th>
+              <th>سعر البيع للمحلات (DZD)</th>
             </tr>
           </thead>
           <tbody id="inventoryBody"></tbody>
         </table>
       </section>
 
+      <!-- 5. ديون المحلات (أزرار الحفظ والتعديل والحذف) -->
       <section class="card section-view" id="view-debts">
         <h3>ديون المحلات</h3>
+        <div class="grid-form">
+          <div>
+            <label for="debtShopSelect">اختر المحل</label>
+            <select id="debtShopSelect">
+              <option value="">اختر المحل...</option>
+            </select>
+          </div>
+          <div>
+            <label for="debtAmountInput">قيمة الدين (DZD)</label>
+            <input type="number" id="debtAmountInput" placeholder="0.00" min="0" step="0.01" />
+          </div>
+          <div class="action-crud-group">
+            <button type="button" class="btn-green" id="saveDebtBtn">💾 حفظ</button>
+            <button type="button" class="btn-blue" id="updateDebtBtn">✏️ تعديل</button>
+            <button type="button" class="btn-red" id="deleteDebtBtn">🗑️ حذف</button>
+          </div>
+        </div>
         <div id="debtsList"></div>
       </section>
 
+      <!-- 6. المحلات (المكان، رقم الهاتف، الملاحظات، وأزرار الحفظ والتعديل والحذف) -->
       <section class="card section-view" id="view-shops">
         <h3>قائمة المحلات التجارية</h3>
-        <div style="display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;">
-          <input type="text" id="newShopName" placeholder="اسم المحل الجديد..." style="max-width: 280px;" />
-          <button type="button" class="btn-green" id="addShopBtn">+ إضافة محل</button>
+        <div class="grid-form">
+          <div>
+            <label for="newShopName">اسم المحل</label>
+            <input type="text" id="newShopName" placeholder="اسم المحل التجاري..." />
+          </div>
+          <div>
+            <label for="newShopLocation">المكان / العنوان</label>
+            <input type="text" id="newShopLocation" placeholder="المدينة أو الحي أو العنوان..." />
+          </div>
+          <div>
+            <label for="newShopPhone">رقم الهاتف</label>
+            <input type="tel" id="newShopPhone" placeholder="0550..." />
+          </div>
+          <div>
+            <label for="newShopNotes">ملاحظات إضافية</label>
+            <input type="text" id="newShopNotes" placeholder="مواعيد التسليم أو ملاحظات..." />
+          </div>
+          <div class="action-crud-group">
+            <button type="button" class="btn-green" id="saveShopBtn">💾 حفظ</button>
+            <button type="button" class="btn-blue" id="updateShopBtn">✏️ تعديل</button>
+            <button type="button" class="btn-red" id="deleteShopBtn">🗑️ حذف</button>
+          </div>
         </div>
-        <ul class="list-styled" id="shopsList"></ul>
+        <div id="shopsList"></div>
       </section>
     </main>
   </div>
@@ -534,15 +554,11 @@
 
     const SUPABASE_URL = "https://lchbszcqwaaocwrxuedq.supabase.co";
     const SUPABASE_API_KEY = "sb_publishable_9SZA97MNNKjvPHF5OiMOxw_4hBicoGj";
+    const MANAGER_PIN = "1234";
 
     const clientOptions = {
-      global: {
-        headers: {
-          apikey: SUPABASE_API_KEY
-        }
-      }
+      global: { headers: { apikey: SUPABASE_API_KEY } }
     };
-
     if (SUPABASE_API_KEY.startsWith("eyJ")) {
       clientOptions.global.headers.Authorization = `Bearer ${SUPABASE_API_KEY}`;
     }
@@ -554,9 +570,13 @@
       products: [],
       receipts: [],
       expenses: [],
-      isManager: false
+      isManager: false,
+      selectedShopId: null,
+      selectedProductId: null,
+      selectedExpenseId: null
     };
     let currentItems = [];
+    let deferredInstallPrompt = null;
 
     const fmt = (n) =>
       `DZD ${Number(n || 0).toLocaleString("en-US", {
@@ -564,9 +584,33 @@
         maximumFractionDigits: 2
       })}`;
 
+    // تفعيل تثبيت التطبيق على الهواتف (PWA)
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("installAppBtn");
+      if (btn) btn.style.display = "inline-flex";
+    });
+
+    document.getElementById("installAppBtn").addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById("installAppBtn").style.display = "none";
+    });
+
+    if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+      const swCode = `
+        self.addEventListener('install', e => self.skipWaiting());
+        self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+      `;
+      const swBlob = new Blob([swCode], { type: "application/javascript" });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    }
+
     function setConnectionStatus(online, labelText, titleText = "") {
       const badge = document.getElementById("connBadge");
-      if (!badge) return;
       badge.textContent = labelText;
       badge.title = titleText;
       badge.classList.toggle("offline", !online);
@@ -575,14 +619,11 @@
     function updateClock() {
       const now = new Date();
       const pad = (x) => String(x).padStart(2, "0");
-      const el = document.getElementById("dateTimeLabel");
-      if (el) {
-        el.textContent = `التاريخ والوقت: ${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} - ${pad(now.getHours())}:${pad(now.getMinutes())}`;
-      }
+      document.getElementById("dateTimeLabel").textContent =
+        `التاريخ والوقت: ${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} - ${pad(now.getHours())}:${pad(now.getMinutes())}`;
     }
 
     async function syncFromCloud() {
-      setConnectionStatus(false, "جاري الاتصال...");
       try {
         const [shopsRes, productsRes, receiptsRes, expensesRes] = await Promise.all([
           supabase.from("shops").select("*").order("id", { ascending: true }),
@@ -591,87 +632,141 @@
           supabase.from("expenses").select("*").order("created_at", { ascending: false })
         ]);
 
-        const firstErr =
-          shopsRes.error || productsRes.error || receiptsRes.error || expensesRes.error;
-
-        if (firstErr) {
-          throw new Error(firstErr.message || "فشل في قراءة البيانات من Supabase");
-        }
+        const firstErr = shopsRes.error || productsRes.error || receiptsRes.error || expensesRes.error;
+        if (firstErr) throw new Error(firstErr.message);
 
         state.shops = shopsRes.data || [];
         state.products = productsRes.data || [];
         state.receipts = receiptsRes.data || [];
         state.expenses = expensesRes.data || [];
 
-        setConnectionStatus(true, "متصل سحابياً", "تمت المزامنة مع Supabase بنجاح");
+        setConnectionStatus(true, "متصل سحابياً (مزامنة فورية)");
         renderAll();
       } catch (err) {
         console.error("Supabase Sync Error:", err);
-        const msg = err?.message || "خطأ في الاتصال";
-        setConnectionStatus(false, `خطأ في الاتصال (${msg})`, msg);
+        setConnectionStatus(false, `خطأ في الاتصال (${err.message || ""})`, err.message || "");
       }
     }
 
+    // مزامنة فورية عبر Supabase Realtime
+    function subscribeRealtime() {
+      supabase
+        .channel("olive-dates-realtime")
+        .on("postgres_changes", { event: "*", schema: "public", table: "shops" }, syncFromCloud)
+        .on("postgres_changes", { event: "*", schema: "public", table: "products" }, syncFromCloud)
+        .on("postgres_changes", { event: "*", schema: "public", table: "receipts" }, syncFromCloud)
+        .on("postgres_changes", { event: "*", schema: "public", table: "expenses" }, syncFromCloud)
+        .subscribe();
+    }
+
+    // حساب الأرباح بعد خصم المصاريف اليومية مباشرة
     function renderStats() {
       const sales = state.receipts.reduce((sum, r) => sum + Number(r.total || 0), 0);
       const cogs = state.receipts.reduce((sum, r) => sum + Number(r.cost_total || 0), 0);
       const expenses = state.expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
-      const netProfit = sales - cogs - expenses;
+      const grossProfit = sales - cogs;
+      const netProfit = grossProfit - expenses;
 
       document.getElementById("todaySales").textContent = fmt(sales);
       document.getElementById("todayExpenses").textContent = fmt(expenses);
       document.getElementById("todayProfit").textContent = fmt(netProfit);
-      document.getElementById("todayCogs").textContent = `تكلفة البضاعة المباعة: ${Number(cogs).toFixed(2)} DZD`;
+      document.getElementById("todayProfitFormula").textContent = state.isManager
+        ? `إجمالي الربح (${Number(grossProfit).toFixed(2)}) − المصاريف (${Number(expenses).toFixed(2)})`
+        : `المبيعات − المصاريف اليومية (${Number(expenses).toFixed(2)} DZD)`;
+    }
+
+    function applyManagerVisibility() {
+      document.getElementById("modeBadge").textContent = state.isManager
+        ? "وضع المدير (سعر الشراء ظاهر)"
+        : "وضع العمال (سعر الشراء مخفي)";
+      document.getElementById("managerBtn").textContent = state.isManager
+        ? "🔓 خروج من وضع المدير"
+        : "🔒 دخول وضع المدير";
+      document.getElementById("purchasePriceGroup").style.display = state.isManager ? "block" : "none";
+      document.getElementById("purchaseTh").style.display = state.isManager ? "table-cell" : "none";
+      renderInventory();
+      renderStats();
     }
 
     function renderShops() {
       const select = document.getElementById("shopSelect");
+      const debtSelect = document.getElementById("debtShopSelect");
       const list = document.getElementById("shopsList");
       const debtsDiv = document.getElementById("debtsList");
 
-      const previousShopVal = select.value;
+      const prevShop = select.value;
+      const prevDebtShop = debtSelect.value;
+
       select.innerHTML = `<option value="">اختر المحل...</option>`;
-      list.innerHTML = state.shops.length ? "" : "<li>لا توجد محلات مسجلة بعد.</li>";
-      debtsDiv.innerHTML = state.shops.length ? "" : "<div>لا توجد ديون مسجلة حالياً.</div>";
+      debtSelect.innerHTML = `<option value="">اختر المحل...</option>`;
+      list.innerHTML = state.shops.length ? "" : "<div>لا توجد محلات مسجلة بعد.</div>";
+      debtsDiv.innerHTML = state.shops.length ? "" : "<div>لا توجد محلات مسجلة بعد.</div>";
 
       state.shops.forEach((s) => {
-        const opt = document.createElement("option");
-        opt.value = String(s.id);
-        opt.textContent = s.name;
-        select.appendChild(opt);
+        const opt1 = document.createElement("option");
+        opt1.value = String(s.id);
+        opt1.textContent = s.name;
+        select.appendChild(opt1);
 
-        if (state.shops.length > 0) {
-          const li = document.createElement("li");
-          li.textContent = `${s.name} — الدين الحالي: ${fmt(s.debt)}`;
-          list.appendChild(li);
+        const opt2 = document.createElement("option");
+        opt2.value = String(s.id);
+        opt2.textContent = `${s.name} (${fmt(s.debt)})`;
+        debtSelect.appendChild(opt2);
 
-          const dRow = document.createElement("div");
-          dRow.style.padding = "8px 0";
-          dRow.style.borderBottom = "1px solid #eee";
-          dRow.textContent = `${s.name}: ${fmt(s.debt)}`;
-          debtsDiv.appendChild(dRow);
-        }
+        const row = document.createElement("div");
+        row.className = "record-row";
+        row.innerHTML = `
+          <div>
+            <strong>${s.name}</strong>
+            <div style="font-size:12px;color:#6b7280;">
+              المكان: ${s.location || "غير محدد"} | الهاتف: ${s.phone || "غير محدد"} | الدين: ${fmt(s.debt)}
+              ${s.notes ? ` | ملاحظات: ${s.notes}` : ""}
+            </div>
+          </div>
+          <button type="button" class="btn-light btn-sm" data-pick-shop="${s.id}">اختيار للتعديل/الحذف</button>
+        `;
+        list.appendChild(row);
+
+        const dRow = document.createElement("div");
+        dRow.className = "record-row";
+        dRow.innerHTML = `
+          <div>
+            <strong>${s.name}</strong> — الدين الحالي: <strong class="debt-num">${fmt(s.debt)}</strong>
+          </div>
+          <button type="button" class="btn-light btn-sm" data-pick-debt="${s.id}">تحديد</button>
+        `;
+        debtsDiv.appendChild(dRow);
       });
 
-      if (previousShopVal) {
-        select.value = previousShopVal;
-      }
+      if (prevShop) select.value = prevShop;
+      if (prevDebtShop) debtSelect.value = prevDebtShop;
     }
 
     function renderInventory() {
       const tbody = document.getElementById("inventoryBody");
       tbody.innerHTML = "";
       if (!state.products.length) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#6b7280;">لا توجد منتجات مضافة بعد.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${state.isManager ? 4 : 3}" style="text-align:center;color:#6b7280;">لا توجد منتجات مضافة بعد.</td></tr>`;
         return;
       }
+
       state.products.forEach((p) => {
         const tr = document.createElement("tr");
+        tr.style.cursor = "pointer";
+        tr.title = "اضغط لتحديد المنتج للتعديل أو الحذف";
+        tr.addEventListener("click", () => {
+          state.selectedProductId = p.id;
+          document.getElementById("prodName").value = p.name || "";
+          document.getElementById("prodStock").value = p.stock ?? 0;
+          document.getElementById("prodPurchase").value = p.purchase_price ?? 0;
+          document.getElementById("prodSell").value = p.sell_price ?? 0;
+        });
+
         tr.innerHTML = `
           <td>${p.name}</td>
           <td>${p.stock}</td>
-          <td>${Number(p.sell_price).toFixed(2)}</td>
-          <td>${state.isManager ? Number(p.cost_price).toFixed(2) : "مخفي (وضع المدير)"}</td>
+          ${state.isManager ? `<td>${Number(p.purchase_price || 0).toFixed(2)}</td>` : ""}
+          <td>${Number(p.sell_price || 0).toFixed(2)}</td>
         `;
         tbody.appendChild(tr);
       });
@@ -689,7 +784,6 @@
         currentItems.forEach((item, idx) => {
           const lineTotal = item.qty * item.sellPrice;
           const tr = document.createElement("tr");
-
           const optionsHtml = state.products
             .map(
               (p) =>
@@ -703,7 +797,7 @@
             <td><input type="number" min="1" value="${item.qty}" data-idx="${idx}" class="qty-input" style="width:80px" /></td>
             <td>${Number(item.sellPrice).toFixed(2)}</td>
             <td>${Number(lineTotal).toFixed(2)}</td>
-            <td><button type="button" class="btn-light del-item" data-idx="${idx}">✕</button></td>
+            <td><button type="button" class="btn-red btn-sm del-item" data-idx="${idx}">✕</button></td>
           `;
           tbody.appendChild(tr);
         });
@@ -715,7 +809,6 @@
       const total = currentItems.reduce((sum, item) => sum + item.qty * item.sellPrice, 0);
       const paid = Math.max(0, Number(document.getElementById("paidCashInput").value || 0));
       const remaining = Math.max(0, total - paid);
-
       document.getElementById("receiptTotal").textContent = fmt(total);
       document.getElementById("remainingDebt").textContent = fmt(remaining);
     }
@@ -730,23 +823,14 @@
 
     async function saveReceipt(shouldPrint = false) {
       const shopId = Number(document.getElementById("shopSelect").value);
-      if (!shopId) {
-        alert("يرجى اختيار المحل التجاري أولاً.");
-        return;
-      }
-      if (currentItems.length === 0) {
-        alert("يرجى إضافة سلعة واحدة على الأقل.");
-        return;
-      }
+      if (!shopId) return alert("يرجى اختيار المحل التجاري أولاً.");
+      if (currentItems.length === 0) return alert("يرجى إضافة سلعة واحدة على الأقل.");
 
       const shop = state.shops.find((s) => Number(s.id) === shopId);
-      if (!shop) {
-        alert("المحل المختار غير موجود.");
-        return;
-      }
+      if (!shop) return alert("المحل غير موجود.");
 
       const total = currentItems.reduce((sum, item) => sum + item.qty * item.sellPrice, 0);
-      const costTotal = currentItems.reduce((sum, item) => sum + item.qty * item.costPrice, 0);
+      const costTotal = currentItems.reduce((sum, item) => sum + item.qty * item.purchasePrice, 0);
       const paid = Math.max(0, Number(document.getElementById("paidCashInput").value || 0));
       const remaining = Math.max(0, total - paid);
       const notes = document.getElementById("notesInput").value.trim();
@@ -761,11 +845,7 @@
         remaining,
         notes
       });
-
-      if (receiptErr) {
-        alert(`حدث خطأ أثناء حفظ الوصل سحابياً: ${receiptErr.message || ""}`);
-        return;
-      }
+      if (receiptErr) return alert(`تعذر حفظ الوصل: ${receiptErr.message}`);
 
       for (const item of currentItems) {
         const prod = state.products.find((p) => Number(p.id) === Number(item.productId));
@@ -780,7 +860,7 @@
 
       resetReceiptForm();
       await syncFromCloud();
-      alert("تم حفظ الوصل وتحديث المخزون والديون في السحابة.");
+      alert("تم حفظ الوصل وتحديث المخزون والديون فوراً.");
       if (shouldPrint) window.print();
     }
 
@@ -790,19 +870,36 @@
         div.textContent = "لا توجد وصولات محفوظة بعد.";
         return;
       }
-      div.innerHTML = state.receipts.map((r) => `
-        <div style="border-bottom:1px solid #eee;padding:10px 0;">
-          <strong>${r.shop_name}</strong> — الإجمالي: ${fmt(r.total)} | المدفوع: ${fmt(r.paid)} | الباقي: ${fmt(r.remaining)}
-          <div style="font-size:12px;color:#6b7280;">${new Date(r.created_at).toLocaleString("ar-DZ")} ${r.notes ? "— " + r.notes : ""}</div>
+      div.innerHTML = state.receipts
+        .map(
+          (r) => `
+        <div class="record-row">
+          <div>
+            <strong>${r.shop_name}</strong> — الإجمالي: ${fmt(r.total)} | المدفوع: ${fmt(r.paid)} | الباقي: ${fmt(r.remaining)}
+            <div style="font-size:12px;color:#6b7280;">${new Date(r.created_at).toLocaleString("ar-DZ")} ${r.notes ? "— " + r.notes : ""}</div>
+          </div>
         </div>
-      `).join("");
+      `
+        )
+        .join("");
     }
 
     function renderExpenses() {
-      const ul = document.getElementById("expensesList");
-      ul.innerHTML = state.expenses.length
-        ? state.expenses.map((e) => `<li>${e.description}: ${fmt(e.amount)}</li>`).join("")
-        : "<li>لا توجد مصاريف مسجلة بعد.</li>";
+      const div = document.getElementById("expensesList");
+      if (!state.expenses.length) {
+        div.innerHTML = "<div>لا توجد مصاريف مسجلة بعد.</div>";
+        return;
+      }
+      div.innerHTML = state.expenses
+        .map(
+          (e) => `
+        <div class="record-row">
+          <div><strong>${e.description}</strong> — ${fmt(e.amount)}</div>
+          <button type="button" class="btn-light btn-sm" data-pick-exp="${e.id}">تحديد للتعديل/الحذف</button>
+        </div>
+      `
+        )
+        .join("");
     }
 
     function renderAll() {
@@ -813,6 +910,7 @@
       renderExpenses();
     }
 
+    // التنقل بين الأقسام
     document.querySelectorAll(".nav-item").forEach((nav) => {
       nav.addEventListener("click", () => {
         document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
@@ -824,19 +922,32 @@
       });
     });
 
+    // وضع المدير لحماية سعر الشراء
+    document.getElementById("managerBtn").addEventListener("click", () => {
+      if (!state.isManager) {
+        const pin = prompt("أدخل رمز المدير لعرض سعر الشراء:");
+        if (pin !== MANAGER_PIN) {
+          alert("رمز المدير غير صحيح.");
+          return;
+        }
+        state.isManager = true;
+      } else {
+        state.isManager = false;
+      }
+      applyManagerVisibility();
+    });
+
+    // سلع الوصل
     document.getElementById("addItemBtn").addEventListener("click", () => {
       const p = state.products[0];
-      if (!p) {
-        alert("أضف منتجاً واحداً على الأقل من قسم المنتجات والمخزون أولاً.");
-        return;
-      }
+      if (!p) return alert("أضف منتجاً واحداً على الأقل من قسم المنتجات والمخزون أولاً.");
       currentItems.push({
         productId: p.id,
         name: p.name,
         type: "بيع",
         qty: 1,
-        sellPrice: Number(p.sell_price),
-        costPrice: Number(p.cost_price)
+        sellPrice: Number(p.sell_price || 0),
+        purchasePrice: Number(p.purchase_price || 0)
       });
       renderCurrentItems();
     });
@@ -848,8 +959,8 @@
         if (prod && currentItems[idx]) {
           currentItems[idx].productId = prod.id;
           currentItems[idx].name = prod.name;
-          currentItems[idx].sellPrice = Number(prod.sell_price);
-          currentItems[idx].costPrice = Number(prod.cost_price);
+          currentItems[idx].sellPrice = Number(prod.sell_price || 0);
+          currentItems[idx].purchasePrice = Number(prod.purchase_price || 0);
           renderCurrentItems();
         }
       }
@@ -867,8 +978,7 @@
 
     document.getElementById("itemsBody").addEventListener("click", (e) => {
       if (e.target.classList.contains("del-item")) {
-        const idx = Number(e.target.dataset.idx);
-        currentItems.splice(idx, 1);
+        currentItems.splice(Number(e.target.dataset.idx), 1);
         renderCurrentItems();
       }
     });
@@ -878,91 +988,179 @@
     document.getElementById("saveDeductBtn").addEventListener("click", () => saveReceipt(false));
     document.getElementById("savePrintBtn").addEventListener("click", () => saveReceipt(true));
 
-    document.getElementById("managerBtn").addEventListener("click", () => {
-      state.isManager = !state.isManager;
-      document.getElementById("modeBadge").textContent = state.isManager ? "وضع المدير" : "وضع العرض العادي";
-      renderInventory();
+    // CRUD المنتجات: حفظ / تعديل / حذف
+    document.getElementById("saveProductBtn").addEventListener("click", async () => {
+      const name = document.getElementById("prodName").value.trim();
+      const stock = Number(document.getElementById("prodStock").value || 0);
+      const purchase_price = Number(document.getElementById("prodPurchase").value || 0);
+      const sell_price = Number(document.getElementById("prodSell").value || 0);
+      if (!name || sell_price <= 0) return alert("أدخل اسم المنتج وسعر بيع صحيح.");
+
+      const { error } = await supabase.from("products").insert({ name, stock, purchase_price, sell_price });
+      if (error) return alert(error.message);
+      state.selectedProductId = null;
+      ["prodName", "prodStock", "prodPurchase", "prodSell"].forEach((id) => (document.getElementById(id).value = ""));
+      await syncFromCloud();
     });
 
-    document.getElementById("addProductBtn").addEventListener("click", async () => {
-      const nameEl = document.getElementById("prodName");
-      const stockEl = document.getElementById("prodStock");
-      const sellEl = document.getElementById("prodSell");
-      const costEl = document.getElementById("prodCost");
-
-      const name = nameEl.value.trim();
-      const stock = Number(stockEl.value || 0);
-      const sell_price = Number(sellEl.value || 0);
-      const cost_price = Number(costEl.value || 0);
-
-      if (!name) {
-        alert("يرجى إدخال اسم المنتج.");
-        nameEl.focus();
-        return;
-      }
-      if (sell_price <= 0) {
-        alert("يرجى إدخال سعر بيع أكبر من 0.");
-        sellEl.focus();
-        return;
-      }
-
-      const { error } = await supabase.from("products").insert({ name, stock, sell_price, cost_price });
-      if (!error) {
-        nameEl.value = "";
-        stockEl.value = "";
-        sellEl.value = "";
-        costEl.value = "";
-        await syncFromCloud();
-        alert("تمت إضافة المنتج إلى المخزون السحابي.");
-      } else {
-        alert(`تعذر إضافة المنتج: ${error.message}`);
-      }
+    document.getElementById("updateProductBtn").addEventListener("click", async () => {
+      if (!state.selectedProductId) return alert("اضغط على منتج من الجدول أولاً لتحديده.");
+      const name = document.getElementById("prodName").value.trim();
+      const stock = Number(document.getElementById("prodStock").value || 0);
+      const purchase_price = Number(document.getElementById("prodPurchase").value || 0);
+      const sell_price = Number(document.getElementById("prodSell").value || 0);
+      const { error } = await supabase
+        .from("products")
+        .update({ name, stock, purchase_price, sell_price })
+        .eq("id", state.selectedProductId);
+      if (error) return alert(error.message);
+      await syncFromCloud();
     });
 
-    document.getElementById("addShopBtn").addEventListener("click", async () => {
-      const input = document.getElementById("newShopName");
-      const name = input.value.trim();
-      if (!name) {
-        alert("يرجى إدخال اسم المحل.");
-        input.focus();
-        return;
-      }
-      const { error } = await supabase.from("shops").insert({ name, debt: 0 });
-      if (!error) {
-        input.value = "";
-        await syncFromCloud();
-        alert("تمت إضافة المحل بنجاح.");
-      } else {
-        alert(`تعذر إضافة المحل: ${error.message}`);
-      }
+    document.getElementById("deleteProductBtn").addEventListener("click", async () => {
+      if (!state.selectedProductId) return alert("اضغط على منتج من الجدول أولاً لتحديده.");
+      if (!confirm("هل تريد حذف هذا المنتج؟")) return;
+      const { error } = await supabase.from("products").delete().eq("id", state.selectedProductId);
+      if (error) return alert(error.message);
+      state.selectedProductId = null;
+      ["prodName", "prodStock", "prodPurchase", "prodSell"].forEach((id) => (document.getElementById(id).value = ""));
+      await syncFromCloud();
     });
 
-    document.getElementById("addExpenseBtn").addEventListener("click", async () => {
-      const descEl = document.getElementById("expDesc");
-      const amtEl = document.getElementById("expAmount");
-      const description = descEl.value.trim();
-      const amount = Number(amtEl.value || 0);
+    // CRUD المحلات: حفظ / تعديل / حذف (المكان، الهاتف، الملاحظات)
+    document.getElementById("shopsList").addEventListener("click", (e) => {
+      const id = e.target.dataset.pickShop;
+      if (!id) return;
+      const s = state.shops.find((x) => Number(x.id) === Number(id));
+      if (!s) return;
+      state.selectedShopId = s.id;
+      document.getElementById("newShopName").value = s.name || "";
+      document.getElementById("newShopLocation").value = s.location || "";
+      document.getElementById("newShopPhone").value = s.phone || "";
+      document.getElementById("newShopNotes").value = s.notes || "";
+    });
 
-      if (!description) {
-        alert("يرجى إدخال بيان المصروف.");
-        descEl.focus();
-        return;
-      }
-      if (amount <= 0) {
-        alert("يرجى إدخال مبلغ أكبر من 0.");
-        amtEl.focus();
-        return;
-      }
+    document.getElementById("saveShopBtn").addEventListener("click", async () => {
+      const name = document.getElementById("newShopName").value.trim();
+      const location = document.getElementById("newShopLocation").value.trim();
+      const phone = document.getElementById("newShopPhone").value.trim();
+      const notes = document.getElementById("newShopNotes").value.trim();
+      if (!name) return alert("يرجى إدخال اسم المحل.");
 
+      const { error } = await supabase.from("shops").insert({ name, location, phone, notes, debt: 0 });
+      if (error) return alert(error.message);
+      state.selectedShopId = null;
+      ["newShopName", "newShopLocation", "newShopPhone", "newShopNotes"].forEach(
+        (id) => (document.getElementById(id).value = "")
+      );
+      await syncFromCloud();
+    });
+
+    document.getElementById("updateShopBtn").addEventListener("click", async () => {
+      if (!state.selectedShopId) return alert("اختر محلاً من القائمة أولاً.");
+      const name = document.getElementById("newShopName").value.trim();
+      const location = document.getElementById("newShopLocation").value.trim();
+      const phone = document.getElementById("newShopPhone").value.trim();
+      const notes = document.getElementById("newShopNotes").value.trim();
+      const { error } = await supabase
+        .from("shops")
+        .update({ name, location, phone, notes })
+        .eq("id", state.selectedShopId);
+      if (error) return alert(error.message);
+      await syncFromCloud();
+    });
+
+    document.getElementById("deleteShopBtn").addEventListener("click", async () => {
+      if (!state.selectedShopId) return alert("اختر محلاً من القائمة أولاً.");
+      if (!confirm("هل تريد حذف هذا المحل؟")) return;
+      const { error } = await supabase.from("shops").delete().eq("id", state.selectedShopId);
+      if (error) return alert(error.message);
+      state.selectedShopId = null;
+      ["newShopName", "newShopLocation", "newShopPhone", "newShopNotes"].forEach(
+        (id) => (document.getElementById(id).value = "")
+      );
+      await syncFromCloud();
+    });
+
+    // ديون المحلات: حفظ / تعديل / حذف
+    document.getElementById("debtsList").addEventListener("click", (e) => {
+      const id = e.target.dataset.pickDebt;
+      if (!id) return;
+      const s = state.shops.find((x) => Number(x.id) === Number(id));
+      if (!s) return;
+      document.getElementById("debtShopSelect").value = String(s.id);
+      document.getElementById("debtAmountInput").value = Number(s.debt || 0);
+    });
+
+    document.getElementById("debtShopSelect").addEventListener("change", (e) => {
+      const s = state.shops.find((x) => Number(x.id) === Number(e.target.value));
+      document.getElementById("debtAmountInput").value = s ? Number(s.debt || 0) : "";
+    });
+
+    async function setShopDebt(newDebtValue) {
+      const shopId = Number(document.getElementById("debtShopSelect").value);
+      if (!shopId) return alert("يرجى اختيار المحل أولاً.");
+      const { error } = await supabase.from("shops").update({ debt: Math.max(0, Number(newDebtValue || 0)) }).eq("id", shopId);
+      if (error) return alert(error.message);
+      await syncFromCloud();
+    }
+
+    document.getElementById("saveDebtBtn").addEventListener("click", () =>
+      setShopDebt(document.getElementById("debtAmountInput").value)
+    );
+    document.getElementById("updateDebtBtn").addEventListener("click", () =>
+      setShopDebt(document.getElementById("debtAmountInput").value)
+    );
+    document.getElementById("deleteDebtBtn").addEventListener("click", async () => {
+      if (!confirm("هل تريد تصفير/حذف دين هذا المحل؟")) return;
+      await setShopDebt(0);
+      document.getElementById("debtAmountInput").value = "0";
+    });
+
+    // المصاريف اليومية: حفظ / تعديل / حذف (تُخصم من صافي الأرباح)
+    document.getElementById("expensesList").addEventListener("click", (e) => {
+      const id = e.target.dataset.pickExp;
+      if (!id) return;
+      const exp = state.expenses.find((x) => Number(x.id) === Number(id));
+      if (!exp) return;
+      state.selectedExpenseId = exp.id;
+      document.getElementById("expDesc").value = exp.description || "";
+      document.getElementById("expAmount").value = exp.amount ?? 0;
+    });
+
+    document.getElementById("saveExpenseBtn").addEventListener("click", async () => {
+      const description = document.getElementById("expDesc").value.trim();
+      const amount = Number(document.getElementById("expAmount").value || 0);
+      if (!description || amount <= 0) return alert("أدخل بيان المصروف ومبلغاً صحيحاً.");
       const { error } = await supabase.from("expenses").insert({ description, amount });
-      if (!error) {
-        descEl.value = "";
-        amtEl.value = "";
-        await syncFromCloud();
-        alert("تم تسجيل المصروف بنجاح.");
-      } else {
-        alert(`تعذر إضافة المصروف: ${error.message}`);
-      }
+      if (error) return alert(error.message);
+      state.selectedExpenseId = null;
+      document.getElementById("expDesc").value = "";
+      document.getElementById("expAmount").value = "";
+      await syncFromCloud();
+    });
+
+    document.getElementById("updateExpenseBtn").addEventListener("click", async () => {
+      if (!state.selectedExpenseId) return alert("اختر مصروفاً من القائمة أولاً.");
+      const description = document.getElementById("expDesc").value.trim();
+      const amount = Number(document.getElementById("expAmount").value || 0);
+      const { error } = await supabase
+        .from("expenses")
+        .update({ description, amount })
+        .eq("id", state.selectedExpenseId);
+      if (error) return alert(error.message);
+      await syncFromCloud();
+    });
+
+    document.getElementById("deleteExpenseBtn").addEventListener("click", async () => {
+      if (!state.selectedExpenseId) return alert("اختر مصروفاً من القائمة أولاً.");
+      if (!confirm("هل تريد حذف هذا المصروف؟")) return;
+      const { error } = await supabase.from("expenses").delete().eq("id", state.selectedExpenseId);
+      if (error) return alert(error.message);
+      state.selectedExpenseId = null;
+      document.getElementById("expDesc").value = "";
+      document.getElementById("expAmount").value = "";
+      await syncFromCloud();
     });
 
     document.getElementById("quickExpenseBtn").addEventListener("click", () => {
@@ -981,6 +1179,7 @@
     updateClock();
     setInterval(updateClock, 30000);
     syncFromCloud();
+    subscribeRealtime();
   </script>
 </body>
 </html>
