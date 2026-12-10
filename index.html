@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
   <title>توزيع الزيتون والتمور - كتابة وصل جديد</title>
   <style>
     :root {
@@ -528,12 +529,18 @@
   </div>
 
   <script type="module">
-    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
     const SUPABASE_URL = "https://lchbszcqwaaocwrxuedq.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_9SZA97MNNKjvPHF5OiMOxw_4hBicoGj";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_9SZA97MNNKjvPHF5OiMOxw_4hBicoGj";
 
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+      global: {
+        headers: {
+          apikey: SUPABASE_PUBLISHABLE_KEY
+        }
+      }
+    });
 
     let state = {
       shops: [],
@@ -573,7 +580,9 @@
         ]);
 
         if (shopsRes.error || productsRes.error || receiptsRes.error || expensesRes.error) {
-          throw new Error("فشل في قراءة البيانات من Supabase");
+          const firstErr =
+            shopsRes.error || productsRes.error || receiptsRes.error || expensesRes.error;
+          throw new Error(firstErr.message || "فشل في قراءة البيانات من Supabase");
         }
 
         state.shops = shopsRes.data || [];
@@ -584,7 +593,7 @@
         setConnectionStatus(true, "متصل سحابياً");
         renderAll();
       } catch (err) {
-        console.error(err);
+        console.error("Supabase Sync Error:", err);
         setConnectionStatus(false, "خطأ في الاتصال");
       }
     }
