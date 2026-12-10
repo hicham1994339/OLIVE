@@ -378,7 +378,7 @@
     <header class="top-header">
       <div class="header-right">
         <h1 class="page-title" id="pageTitle">كتابة وصل جديد</h1>
-        <span class="badge badge-status" id="connBadge">متصل (محلي)</span>
+        <span class="badge badge-status offline" id="connBadge">جاري الاتصال...</span>
         <span class="badge badge-mode" id="modeBadge">وضع العرض العادي</span>
       </div>
       <div class="header-actions">
@@ -491,6 +491,13 @@
 
       <section class="card section-view" id="view-inventory">
         <h3>المنتجات والمخزون</h3>
+        <div style="display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;">
+          <input type="text" id="prodName" placeholder="اسم المنتج (مثال: زيت زيتون 5 لتر)" style="max-width: 240px;" />
+          <input type="number" id="prodStock" placeholder="الكمية" style="max-width: 120px;" />
+          <input type="number" id="prodSell" placeholder="سعر البيع" style="max-width: 130px;" />
+          <input type="number" id="prodCost" placeholder="سعر التكلفة" style="max-width: 130px;" />
+          <button type="button" class="btn-green" id="addProductBtn">+ إضافة منتج</button>
+        </div>
         <table class="items-table">
           <thead>
             <tr>
@@ -520,43 +527,35 @@
     </main>
   </div>
 
-  <script>
-    const STORAGE_KEY = "olive_dates_pos_v1";
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-    const defaultData = {
-      shops: [
-        { id: 1, name: "محل النور للمواد الغذائية", debt: 0 },
-        { id: 2, name: "أسواق الواحة - التمور والزيوت", debt: 0 },
-        { id: 3, name: "مخازن البركة بالجملة", debt: 0 }
-      ],
-      products: [
-        { id: 1, name: "زيت زيتون بكر (5 لتر)", stock: 40, sellPrice: 4800, costPrice: 4100 },
-        { id: 2, name: "زيت زيتون (1 لتر)", stock: 85, sellPrice: 1050, costPrice: 880 },
-        { id: 3, name: "تمر دقلة نور ممتاز (كرتون 5 كغ)", stock: 30, sellPrice: 3600, costPrice: 3000 },
-        { id: 4, name: "زيتون أخضر منزوع النوى (1 كغ)", stock: 60, sellPrice: 750, costPrice: 580 }
-      ],
+    // ضع رابط مشروعك من Supabase مكان النص أدناه
+    const SUPABASE_URL = "https://ضع_معرف_المشروع_هنا.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_9SZA97MNNKjvPHF5OiMOxw_4hBicoGj";
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let state = {
+      shops: [],
+      products: [],
       receipts: [],
       expenses: [],
       isManager: false
     };
-
-    let state = loadState();
     let currentItems = [];
 
-    function loadState() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        return saved ? { ...defaultData, ...JSON.parse(saved) } : structuredClone(defaultData);
-      } catch {
-        return structuredClone(defaultData);
-      }
-    }
+    const fmt = (n) =>
+      `DZD ${Number(n || 0).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      })}`;
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function setConnectionStatus(online, labelText) {
+      const badge = document.getElementById("connBadge");
+      badge.textContent = labelText;
+      badge.classList.toggle("offline", !online);
     }
-
-    const fmt = (n) => `DZD ${Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
     function updateClock() {
       const now = new Date();
@@ -565,10 +564,41 @@
         `التاريخ والوقت: ${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} - ${pad(now.getHours())}:${pad(now.getMinutes())}`;
     }
 
+    async function syncFromCloud() {
+      if (SUPABASE_URL.includes("ضع_معرف_المشروع_هنا")) {
+        setConnectionStatus(false, "أدخل رابط المشروع");
+        return;
+      }
+
+      try {
+        const [shopsRes, productsRes, receiptsRes, expensesRes] = await Promise.all([
+          supabase.from("shops").select("*").order("id", { ascending: true }),
+          supabase.from("products").select("*").order("id", { ascending: true }),
+          supabase.from("receipts").select("*").order("created_at", { ascending: false }),
+          supabase.from("expenses").select("*").order("created_at", { ascending: false })
+        ]);
+
+        if (shopsRes.error || productsRes.error || receiptsRes.error || expensesRes.error) {
+          throw new Error("فشل في قراءة البيانات من Supabase");
+        }
+
+        state.shops = shopsRes.data || [];
+        state.products = productsRes.data || [];
+        state.receipts = receiptsRes.data || [];
+        state.expenses = expensesRes.data || [];
+
+        setConnectionStatus(true, "متصل سحابياً");
+        renderAll();
+      } catch (err) {
+        console.error(err);
+        setConnectionStatus(false, "خطأ في الاتصال");
+      }
+    }
+
     function renderStats() {
-      const sales = state.receipts.reduce((sum, r) => sum + r.total, 0);
-      const cogs = state.receipts.reduce((sum, r) => sum + r.costTotal, 0);
-      const expenses = state.expenses.reduce((sum, e) => sum + e.amount, 0);
+      const sales = state.receipts.reduce((sum, r) => sum + Number(r.total || 0), 0);
+      const cogs = state.receipts.reduce((sum, r) => sum + Number(r.cost_total || 0), 0);
+      const expenses = state.expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
       const netProfit = sales - cogs - expenses;
 
       document.getElementById("todaySales").textContent = fmt(sales);
@@ -612,8 +642,8 @@
         tr.innerHTML = `
           <td>${p.name}</td>
           <td>${p.stock}</td>
-          <td>${Number(p.sellPrice).toFixed(2)}</td>
-          <td>${state.isManager ? Number(p.costPrice).toFixed(2) : "مخفي (وضع المدير)"}</td>
+          <td>${Number(p.sell_price).toFixed(2)}</td>
+          <td>${state.isManager ? Number(p.cost_price).toFixed(2) : "مخفي (وضع المدير)"}</td>
         `;
         tbody.appendChild(tr);
       });
@@ -631,8 +661,16 @@
         currentItems.forEach((item, idx) => {
           const lineTotal = item.qty * item.sellPrice;
           const tr = document.createElement("tr");
+
+          const optionsHtml = state.products
+            .map(
+              (p) =>
+                `<option value="${p.id}" ${Number(p.id) === Number(item.productId) ? "selected" : ""}>${p.name}</option>`
+            )
+            .join("");
+
           tr.innerHTML = `
-            <td>${item.name}</td>
+            <td><select class="item-prod-select" data-idx="${idx}">${optionsHtml}</select></td>
             <td>${item.type}</td>
             <td><input type="number" min="1" value="${item.qty}" data-idx="${idx}" class="qty-input" style="width:80px" /></td>
             <td>${Number(item.sellPrice).toFixed(2)}</td>
@@ -662,7 +700,7 @@
       renderCurrentItems();
     }
 
-    function saveReceipt(shouldPrint = false) {
+    async function saveReceipt(shouldPrint = false) {
       const shopId = Number(document.getElementById("shopSelect").value);
       if (!shopId) {
         alert("يرجى اختيار المحل التجاري أولاً.");
@@ -673,40 +711,43 @@
         return;
       }
 
-      const shop = state.shops.find((s) => s.id === shopId);
+      const shop = state.shops.find((s) => Number(s.id) === shopId);
       const total = currentItems.reduce((sum, item) => sum + item.qty * item.sellPrice, 0);
       const costTotal = currentItems.reduce((sum, item) => sum + item.qty * item.costPrice, 0);
       const paid = Math.max(0, Number(document.getElementById("paidCashInput").value || 0));
       const remaining = Math.max(0, total - paid);
+      const notes = document.getElementById("notesInput").value.trim();
 
-      // خصم من المخزون
-      currentItems.forEach((item) => {
-        const prod = state.products.find((p) => p.id === item.productId);
-        if (prod) prod.stock = Math.max(0, prod.stock - item.qty);
-      });
-
-      shop.debt += remaining;
-
-      state.receipts.unshift({
-        id: Date.now(),
-        shopName: shop.name,
-        items: [...currentItems],
+      const { error: receiptErr } = await supabase.from("receipts").insert({
+        shop_id: shop.id,
+        shop_name: shop.name,
+        items: currentItems,
         total,
-        costTotal,
+        cost_total: costTotal,
         paid,
         remaining,
-        notes: document.getElementById("notesInput").value.trim(),
-        date: new Date().toLocaleString("ar-DZ")
+        notes
       });
 
-      saveState();
-      renderStats();
-      renderShops();
-      renderInventory();
-      renderArchive();
-      resetReceiptForm();
+      if (receiptErr) {
+        alert("حدث خطأ أثناء حفظ الوصل سحابياً.");
+        return;
+      }
 
-      alert("تم حفظ الوصل وتحديث المخزون بنجاح.");
+      for (const item of currentItems) {
+        const prod = state.products.find((p) => Number(p.id) === Number(item.productId));
+        if (prod) {
+          const nextStock = Math.max(0, Number(prod.stock) - Number(item.qty));
+          await supabase.from("products").update({ stock: nextStock }).eq("id", prod.id);
+        }
+      }
+
+      const nextDebt = Number(shop.debt || 0) + remaining;
+      await supabase.from("shops").update({ debt: nextDebt }).eq("id", shop.id);
+
+      resetReceiptForm();
+      await syncFromCloud();
+      alert("تم حفظ الوصل وتحديث المخزون والديون في السحابة.");
       if (shouldPrint) window.print();
     }
 
@@ -718,23 +759,29 @@
       }
       div.innerHTML = state.receipts.map((r) => `
         <div style="border-bottom:1px solid #eee;padding:10px 0;">
-          <strong>${r.shopName}</strong> — الإجمالي: ${fmt(r.total)} | المدفوع: ${fmt(r.paid)} | الباقي: ${fmt(r.remaining)}
-          <div style="font-size:12px;color:#6b7280;">${r.date} ${r.notes ? "— " + r.notes : ""}</div>
+          <strong>${r.shop_name}</strong> — الإجمالي: ${fmt(r.total)} | المدفوع: ${fmt(r.paid)} | الباقي: ${fmt(r.remaining)}
+          <div style="font-size:12px;color:#6b7280;">${new Date(r.created_at).toLocaleString("ar-DZ")} ${r.notes ? "— " + r.notes : ""}</div>
         </div>
       `).join("");
     }
 
     function renderExpenses() {
       const ul = document.getElementById("expensesList");
-      ul.innerHTML = state.expenses.map((e) => `<li>${e.desc}: ${fmt(e.amount)}</li>`).join("");
+      ul.innerHTML = state.expenses.map((e) => `<li>${e.description}: ${fmt(e.amount)}</li>`).join("");
     }
 
-    // أحداث التنقل
+    function renderAll() {
+      renderStats();
+      renderShops();
+      renderInventory();
+      renderArchive();
+      renderExpenses();
+    }
+
     document.querySelectorAll(".nav-item").forEach((nav) => {
       nav.addEventListener("click", () => {
         document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
         nav.classList.add("active");
-
         const view = nav.dataset.view;
         document.querySelectorAll(".section-view").forEach((v) => v.classList.remove("active"));
         document.getElementById(`view-${view}`).classList.add("active");
@@ -744,16 +791,33 @@
 
     document.getElementById("addItemBtn").addEventListener("click", () => {
       const p = state.products[0];
-      if (!p) return;
+      if (!p) {
+        alert("أضف منتجاً واحداً على الأقل من قسم المنتجات والمخزون أولاً.");
+        return;
+      }
       currentItems.push({
         productId: p.id,
         name: p.name,
         type: "بيع",
         qty: 1,
-        sellPrice: p.sellPrice,
-        costPrice: p.costPrice
+        sellPrice: Number(p.sell_price),
+        costPrice: Number(p.cost_price)
       });
       renderCurrentItems();
+    });
+
+    document.getElementById("itemsBody").addEventListener("change", (e) => {
+      if (e.target.classList.contains("item-prod-select")) {
+        const idx = Number(e.target.dataset.idx);
+        const prod = state.products.find((p) => Number(p.id) === Number(e.target.value));
+        if (prod) {
+          currentItems[idx].productId = prod.id;
+          currentItems[idx].name = prod.name;
+          currentItems[idx].sellPrice = Number(prod.sell_price);
+          currentItems[idx].costPrice = Number(prod.cost_price);
+          renderCurrentItems();
+        }
+      }
     });
 
     document.getElementById("itemsBody").addEventListener("input", (e) => {
@@ -780,30 +844,47 @@
     document.getElementById("managerBtn").addEventListener("click", () => {
       state.isManager = !state.isManager;
       document.getElementById("modeBadge").textContent = state.isManager ? "وضع المدير" : "وضع العرض العادي";
-      saveState();
       renderInventory();
     });
 
-    document.getElementById("addShopBtn").addEventListener("click", () => {
+    document.getElementById("addProductBtn").addEventListener("click", async () => {
+      const name = document.getElementById("prodName").value.trim();
+      const stock = Number(document.getElementById("prodStock").value || 0);
+      const sell_price = Number(document.getElementById("prodSell").value || 0);
+      const cost_price = Number(document.getElementById("prodCost").value || 0);
+      if (!name || sell_price <= 0) return;
+
+      const { error } = await supabase.from("products").insert({ name, stock, sell_price, cost_price });
+      if (!error) {
+        document.getElementById("prodName").value = "";
+        document.getElementById("prodStock").value = "";
+        document.getElementById("prodSell").value = "";
+        document.getElementById("prodCost").value = "";
+        await syncFromCloud();
+      }
+    });
+
+    document.getElementById("addShopBtn").addEventListener("click", async () => {
       const input = document.getElementById("newShopName");
       const name = input.value.trim();
       if (!name) return;
-      state.shops.push({ id: Date.now(), name, debt: 0 });
-      input.value = "";
-      saveState();
-      renderShops();
+      const { error } = await supabase.from("shops").insert({ name, debt: 0 });
+      if (!error) {
+        input.value = "";
+        await syncFromCloud();
+      }
     });
 
-    document.getElementById("addExpenseBtn").addEventListener("click", () => {
-      const desc = document.getElementById("expDesc").value.trim();
+    document.getElementById("addExpenseBtn").addEventListener("click", async () => {
+      const description = document.getElementById("expDesc").value.trim();
       const amount = Number(document.getElementById("expAmount").value || 0);
-      if (!desc || amount <= 0) return;
-      state.expenses.push({ id: Date.now(), desc, amount });
-      document.getElementById("expDesc").value = "";
-      document.getElementById("expAmount").value = "";
-      saveState();
-      renderExpenses();
-      renderStats();
+      if (!description || amount <= 0) return;
+      const { error } = await supabase.from("expenses").insert({ description, amount });
+      if (!error) {
+        document.getElementById("expDesc").value = "";
+        document.getElementById("expAmount").value = "";
+        await syncFromCloud();
+      }
     });
 
     document.getElementById("quickExpenseBtn").addEventListener("click", () => {
@@ -811,26 +892,17 @@
     });
 
     document.getElementById("scanBtn").addEventListener("click", () => {
-      alert("يمكن تفعيل الكاميرا أو قارئ الباركود هنا لإضافة السلعة مباشرة.");
+      alert("يمكن ربط قارئ الباركود أو الكاميرا هنا لإضافة السلعة مباشرة.");
     });
 
     document.getElementById("refreshBtn").addEventListener("click", () => {
-      renderStats();
-      renderShops();
-      renderInventory();
-      renderArchive();
-      renderExpenses();
       updateClock();
+      syncFromCloud();
     });
 
-    // تهيئة أولية
     updateClock();
     setInterval(updateClock, 30000);
-    renderStats();
-    renderShops();
-    renderInventory();
-    renderArchive();
-    renderExpenses();
+    syncFromCloud();
   </script>
 </body>
 </html>
